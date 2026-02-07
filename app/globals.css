@@ -1,26 +1,88 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #0e0e10;
+  --foreground: #efeff1;
+  
+  /* Twitch Brand Colors */
+  --twitch-purple: #9146FF;
+  --twitch-purple-dark: #772CE8;
+  --twitch-purple-light: #bf94ff;
+  
+  /* Surface Colors */
+  --bg-base: #0e0e10;
+  --bg-card: #18181b;
+  --bg-hover: #1f1f23;
+  --bg-input: #29292e;
+  
+  /* Text Colors */
+  --text-primary: #efeff1;
+  --text-secondary: #adadb8;
+  --text-muted: #6f6f78;
+
+  /* Accents */
+  --accent-red: #ff4f4d;
+  --accent-green: #00ffa3; /* Cyberpunk Green */
+  --accent-blue: #00f0ff; /* Cyberpunk Blue */
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  
+  --color-twitch: var(--twitch-purple);
+  --color-twitch-dark: var(--twitch-purple-dark);
+  --color-twitch-light: var(--twitch-purple-light);
+  
+  --color-base: var(--bg-base);
+  --color-card: var(--bg-card);
+  --color-surface-hover: var(--bg-hover);
+  --color-input: var(--bg-input);
+  
+  --color-txt-primary: var(--text-primary);
+  --color-txt-secondary: var(--text-secondary);
+  --color-txt-muted: var(--text-muted);
+
+  --color-highlight-red: var(--accent-red);
+  --color-highlight-green: var(--accent-green);
+  --color-highlight-blue: var(--accent-blue);
+
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #0e0e10;
+    --foreground: #efeff1;
   }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Glassmorphism Utilities */
+.glass-panel {
+  background: rgba(24, 24, 27, 0.6);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.glass-input {
+  background: rgba(41, 41, 46, 0.5);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Neon Glow Utilities */
+.glow-purple {
+  box-shadow: 0 0 20px rgba(145, 70, 255, 0.3);
+}
+
+.glow-hover:hover {
+  box-shadow: 0 0 25px rgba(145, 70, 255, 0.5);
 }
