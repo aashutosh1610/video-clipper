@@ -7,31 +7,31 @@ Region baseline for estimates: `us-east-1` (N. Virginia), with MediaConvert rate
 
 ```mermaid
 flowchart LR
-    U[Web / Mobile User] --> A[Amplify Hosting\nNext.js Frontend]
-    A --> WAF[AWS WAF]
-    WAF --> API[Clip API\n(ECS Fargate Service)]
+    USER["Web or Mobile User"] --> AMPLIFY["Amplify Hosting Frontend"]
+    AMPLIFY --> WAF["AWS WAF"]
+    WAF --> API["Clip API on ECS Fargate"]
 
-    API --> AUTH[Cognito / JWT]
-    API --> JOBS[(DynamoDB Jobs Table)]
-    API --> Q[SQS Standard Queue]
+    API --> AUTH["Cognito JWT"]
+    API --> JOBS["DynamoDB Jobs Table"]
+    API --> QUEUE["SQS Standard Queue"]
 
-    Q --> WORKER[Fargate Worker Service\nFFmpeg jobs]
-    WORKER --> S3IN[(S3 Input Bucket)]
-    WORKER --> S3OUT[(S3 Clips Bucket)]
-    WORKER --> DDB[(DynamoDB Jobs Table)]
+    QUEUE --> WORKER["Fargate Worker with FFmpeg"]
+    WORKER --> S3IN["S3 Input Bucket"]
+    WORKER --> S3OUT["S3 Clips Bucket"]
+    WORKER --> JOBS
 
-    Q --> MCCTRL[Job Router]
-    MCCTRL --> MC[AWS Elemental MediaConvert]
+    QUEUE --> ROUTER["Job Router"]
+    ROUTER --> MC["AWS Elemental MediaConvert"]
     MC --> S3OUT
 
-    S3OUT --> CF[CloudFront CDN]
-    CF --> U
+    S3OUT --> CF["CloudFront CDN"]
+    CF --> USER
 
-    EV[EventBridge + CloudWatch Alarms] --> API
-    EV --> WORKER
-    EV --> MC
+    EVENTS["EventBridge and CloudWatch Alarms"] --> API
+    EVENTS --> WORKER
+    EVENTS --> MC
 
-    LOGS[CloudWatch Logs + Metrics + X-Ray] --> EV
+    LOGS["CloudWatch Logs and Metrics"] --> EVENTS
 ```
 
 ## Design Notes

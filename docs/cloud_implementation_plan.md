@@ -5,32 +5,33 @@ This document outlines the strategy to migrate the local Twitch Clipper tool to 
 ## 1. Architecture Overview
 
 ```mermaid
-graph TD
-    User[User (Browser)] -->|Uploads/Requests| Frontend[Next.js App (Vercel/Amplify)]
-    Frontend -->|API Call| API[Next.js API Routes / Server Actions]
+flowchart TD
+    USER["User Browser"] -->|Upload and Request| FRONTEND["Next.js Frontend"]
+    FRONTEND -->|API Call| API["Clip API"]
 
-    subgraph "Storage Layer"
-        S3_Source[S3 Bucket (Source Videos)]
-        S3_Clips[S3 Bucket (Generated Clips)]
-        DB[(Database: PostgreSQL / DynamoDB)]
+    subgraph STORAGE["Storage Layer"]
+        S3_SOURCE["S3 Source Bucket"]
+        S3_CLIPS["S3 Clips Bucket"]
+        DB["Database"]
     end
 
-    subgraph "Processing Layer"
-        SQS[AWS SQS (Job Queue)]
-        Worker[AWS Lambda / ECS Fargate (FFmpeg Worker)]
+    subgraph PROCESS["Processing Layer"]
+        SQS["SQS Queue"]
+        WORKER["Lambda or ECS Worker"]
     end
 
-    API -->|1. Upload Source| S3_Source
-    API -->|2. Save Metadata| DB
-    API -->|3. Dispatch Job| SQS
+    API -->|Upload Source| S3_SOURCE
+    API -->|Save Metadata| DB
+    API -->|Dispatch Job| SQS
 
-    SQS --> Worker
-    Worker -->|4. Read Source| S3_Source
-    Worker -->|5. Process (FFmpeg)| Worker
-    Worker -->|6. Upload Clip| S3_Clips
-    Worker -->|7. Update Status| DB
+    SQS --> WORKER
+    WORKER -->|Read Source| S3_SOURCE
+    WORKER -->|Process Clip| WORKER
+    WORKER -->|Upload Clip| S3_CLIPS
+    WORKER -->|Update Status| DB
 
-    Frontend -->|8. Poll Status / Get URL| DB
+    FRONTEND -->|Get Status| API
+    API -->|Return Status| FRONTEND
 ```
 
 ## 2. Implementation Steps
