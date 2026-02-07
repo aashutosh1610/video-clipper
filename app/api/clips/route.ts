@@ -4,7 +4,7 @@ import path from 'path';
 
 export async function GET() {
   try {
-    const clipsDir = path.join(process.cwd(), 'public', 'clips');
+    const clipsDir = path.resolve(process.cwd(), 'public', 'clips');
 
     if (!fs.existsSync(clipsDir)) {
       return NextResponse.json({ clips: [] });
@@ -15,7 +15,7 @@ export async function GET() {
       .map(file => ({
         filename: file,
         url: `/clips/${file}`,
-        createdAt: fs.statSync(path.join(clipsDir, file)).birthtime
+        createdAt: fs.statSync(path.join(clipsDir, file)).mtime
       }))
       .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
 
@@ -30,14 +30,23 @@ export async function DELETE(req: Request) {
   try {
     const { filename } = await req.json();
 
-    if (!filename) {
+    if (!filename || typeof filename !== 'string') {
       return NextResponse.json({ error: 'Filename is required' }, { status: 400 });
     }
 
-    const filePath = path.join(process.cwd(), 'public', 'clips', filename);
+    if (filename.includes('/') || filename.includes('\\')) {
+      return NextResponse.json({ error: 'Invalid file path' }, { status: 403 });
+    }
 
-    // Security check to prevent directory traversal
-    if (!filePath.startsWith(path.join(process.cwd(), 'public', 'clips'))) {
+    const clipsDir = path.resolve(process.cwd(), 'public', 'clips');
+    const safeName = path.basename(filename);
+    if (safeName !== filename || !safeName.endsWith('.mp4')) {
+      return NextResponse.json({ error: 'Invalid file path' }, { status: 403 });
+    }
+
+    const filePath = path.resolve(clipsDir, safeName);
+    const relative = path.relative(clipsDir, filePath);
+    if (relative.startsWith('..') || path.isAbsolute(relative)) {
       return NextResponse.json({ error: 'Invalid file path' }, { status: 403 });
     }
 
